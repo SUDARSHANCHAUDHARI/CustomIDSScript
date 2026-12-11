@@ -4,14 +4,27 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import json
+import re
 
 from ids.rules import Alert
 
 SEVERITY_ORDER = {"critical": 4, "high": 3, "medium": 2, "low": 1}
 
 
+def _printable(text: str) -> str:
+    # Log lines are attacker-influenced; escape control chars so they cannot drive the terminal.
+    return "".join(char if char.isprintable() else f"\\x{ord(char):02x}" for char in text)
+
+
+def _code_span(text: str) -> str:
+    # Fence longer than any backtick run in the text, so a log line cannot break out of the code span.
+    longest = max((len(run) for run in re.findall("`+", text)), default=0)
+    fence = "`" * (longest + 1)
+    return f"{fence} {text} {fence}"
+
+
 def format_terminal_alert(alert: Alert) -> str:
-    return f"[{alert.severity.upper()}] {alert.timestamp} {alert.rule_id}: {alert.description} :: {alert.evidence}"
+    return f"[{alert.severity.upper()}] {alert.timestamp} {alert.rule_id}: {alert.description} :: {_printable(alert.evidence)}"
 
 
 def summarize_alerts(alerts: list[Alert]) -> dict:
@@ -61,7 +74,7 @@ def build_markdown_report(alerts: list[Alert]) -> str:
                 f"- Severity: {alert.severity}",
                 f"- Timestamp: {alert.timestamp}",
                 f"- Description: {alert.description}",
-                f"- Evidence: `{alert.evidence}`",
+                f"- Evidence: {_code_span(alert.evidence)}",
                 f"- Recommended action: {alert.recommended_action}",
                 "",
             ]

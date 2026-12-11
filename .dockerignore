@@ -7,3 +7,11 @@ reports/*.md
 .env
 .env.*
 !.env.example
+
+# Local tooling output and agent config
+graphify-out/
+repoguard-results/
+.claude/
+.codex/
+.mcp.json
+CLAUDE.local.md
