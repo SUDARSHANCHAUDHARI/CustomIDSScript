@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from ids.alerts import build_markdown_report, build_triage_report, format_terminal_alert, summarize_alerts
-from ids.rules import evaluate_logs, load_rules
+from ids.rules import Rule, evaluate_logs, load_rules
 from ids.watcher import load_log_lines
 
 
@@ -41,6 +41,16 @@ class CustomIDSTests(unittest.TestCase):
         self.assertEqual(3, summary["alerts"])
         self.assertEqual("high", summary["highest_severity"])
         self.assertIn("Custom IDS Triage", triage)
+
+    def test_rule_without_patterns_matches_nothing(self) -> None:
+        self.assertEqual([], evaluate_logs(["any line"], [Rule("empty", "Empty", "low", [])]))
+
+    def test_untrusted_evidence_is_escaped(self) -> None:
+        rules = load_rules(ROOT / "rules/linux_rules.yaml")
+        alerts = evaluate_logs(["sshd: Failed password for x` <img src=x> ``\x1b[2J"], rules)
+
+        self.assertIn("- Evidence: ``` sshd: Failed password for x` <img src=x> ``", build_markdown_report(alerts))
+        self.assertNotIn("\x1b", format_terminal_alert(alerts[0]))
 
 
 if __name__ == "__main__":

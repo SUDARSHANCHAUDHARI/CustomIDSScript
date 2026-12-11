@@ -74,7 +74,8 @@ def evaluate_line(line: str, rules: list[Rule]) -> list[Alert]:
     lower = line.lower()
     alerts: list[Alert] = []
     for rule in rules:
-        if all(pattern in lower for pattern in rule.contains):
+        # A rule with no patterns would match every line (all() of nothing is True).
+        if rule.contains and all(pattern in lower for pattern in rule.contains):
             alerts.append(
                 Alert(
                     rule.rule_id,
