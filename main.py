@@ -26,6 +26,9 @@ def main() -> None:
     parser.add_argument("--rules", type=Path, default=DEFAULT_RULES_PATH)
     parser.add_argument("--out-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
+    for path in (args.log, args.rules):
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
 
     rules = load_rules(args.rules)
     lines = load_log_lines(args.log)

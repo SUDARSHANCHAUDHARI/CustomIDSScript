@@ -25,6 +25,9 @@ def main() -> None:
     parser.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY_PATH)
     parser.add_argument("--triage", type=Path, default=DEFAULT_TRIAGE_PATH)
     args = parser.parse_args()
+    for path in (args.log, args.rules):
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
 
     alerts = evaluate_logs(load_log_lines(args.log), load_rules(args.rules))
     args.report.parent.mkdir(parents=True, exist_ok=True)
