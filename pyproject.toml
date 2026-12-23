@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "customidsscript"
-version = "1.0.0"
+version = "1.0.2"
 description = "Simple Linux log IDS that evaluates local rules and emits terminal, Markdown, and JSON alerts"
 readme = "README.md"
 license = { file = "LICENSE" }
